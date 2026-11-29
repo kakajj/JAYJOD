@@ -59,3 +59,19 @@ JavaScript syntax checked; generated XLSX opened with openpyxl and verified Thai
 - Single-tap buttons for entry mode, payer, split, calendar/card view, settlement payer, plan frequency and plan split; payment account uses buttons if there are 2–8 options, otherwise a native dropdown. Categories remain native dropdowns. Native select values are retained internally for draft and calculation compatibility.
 - Hide the empty pending panel and show selected transaction view. Preserve pastel blue layout and navigation.
 - Back up JSON before deploying over v1.3.0. Check version 1.3.1 after refresh. The exact iPhone failure could not be reproduced in this environment; the patch addresses silent validation and busy-state feedback. Browser navigation blocked by administrator, so on-device acceptance testing remains required.
+
+## v1.4.0 — Fluid Experience (UAT build)
+- Settings grouped into searchable subpages; category search, installment/recurring split, completed/paused plans collapsed by default.
+- Home totals and latest entries first; compact category icons, wallet-style payment selection, quick category chips, item history suggestions and quantity buttons; per-item allocation still supported.
+- Continuous-entry preferences; empty new drafts are discarded. Existing Quick/Batch Settlement is retained; list can filter outstanding reimbursements.
+- Reports: upcoming scheduled commitments, reusable monthly budgets by owner, manual statement review by selected card cycle, posting date annotation, difference from entered statement total, and export status columns. Posting date is informational and does not change the original cycle logic. Budget is based on calendar month and responsibility, not payer.
+- IndexedDB schema 5, same database name. Expense/trash receipt binary data is separated into the attachments store. Existing inline receipts are converted on the first successful save during startup; all store mutations in that save use one transaction. Receipts are hydrated into memory on startup to retain compatibility with existing synchronous editing/export. This is not full lazy loading. Changed records are written instead of clearing/replacing every store. Backup remains JSON with inline images and now includes app version. Keep an external backup before deployment. Do not downgrade in-place after schema 5.
+- Update check via version.json, versioned assets, service worker reload cache mode and explicit activation. Reload never clears IndexedDB; does not forcibly delete app caches while offline. No new runtime dependencies.
+- Deferred refinements: full native-style bottom sheets, configurable account/category icons and reordering, full receipt lazy-loading, further incremental rendering and performance profiling, richer standalone item dictionary editor and advanced settlement filters. Existing functions remain available. Item suggestions are derived directly from expense history; the new itemDictionary store is reserved. The previous installment save fix is retained; actual iPhone form save has not been verified.
+
+### Upgrade
+1. Export and keep a new backup outside the installed app.
+2. Upload all files from this ZIP to the existing GitHub Pages root (same origin/path).
+3. Verify Pages deployment, then press refresh in the installed app. If needed close/reopen the PWA. Do not clear Safari website data.
+4. Check version 1.4.0, totals, receipt viewer and existing schedules. Test creating a new plan and statement review with sample data first.
+5. If startup fails, keep the original backup and do not reset or reinstall the PWA; report the visible error.
