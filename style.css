@@ -29,3 +29,26 @@ nav .nav-add span{font-size:25px;}
 #expenseForm>.two:last-of-type button{white-space:normal;line-height:1.4;}
 #formError:empty{display:none;}
 .compact summary{display:flex;gap:12px;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}.compact summary::-webkit-details-marker{display:none}.compact-name,.compact-amount{display:grid;gap:4px;min-width:0}.compact-name{overflow-wrap:anywhere}.compact-amount{text-align:right;flex-shrink:0}.compact-amount small{font-size:.72rem}.compact>article{margin:12px 0 0;padding:12px;box-shadow:none}.day-heading{display:flex;justify-content:space-between;gap:8px;margin:18px 4px 8px;color:var(--muted);font-size:.85rem}.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-grid button{overflow-wrap:anywhere;min-width:0}.pending-entry{padding:12px 0;border-bottom:1px solid #dce7f4;display:grid;gap:6px}.pending-entry label{display:flex;align-items:center;gap:8px}.pending-entry input[type=checkbox]{width:20px;min-height:20px;flex:none}.pending-entry .actions{flex-wrap:wrap}#undoToast{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:12px;right:12px;padding:12px;background:#284f80;color:white;border-radius:14px;z-index:100;display:flex;align-items:center;justify-content:space-between}#undoToast[hidden]{display:none}#planForm{margin-top:16px;display:grid;gap:10px}
+
+/* v1.3.1 — tap-first controls, mobile spacing */
+select.choice-native{display:none!important}
+.choice-group{display:flex;flex-wrap:wrap;gap:8px;min-width:0;width:100%;align-items:stretch}
+.choice-group.choice-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+button.choice-chip{min-height:44px;padding:8px 12px;font-size:14px;line-height:1.35;border-radius:14px;border:1px solid #d4e3f4;background:#f6f9fe;color:#305a87;flex:0 1 auto;overflow-wrap:anywhere;white-space:normal;min-width:0}
+button.choice-chip[aria-pressed=true]{background:#dceaff;border-color:#719bcd;color:#234d7f;box-shadow:inset 0 0 0 1px #719bcd;font-weight:750}
+button.choice-chip:disabled{opacity:.65;cursor:default}
+#expenseForm label,#planForm label{margin-bottom:10px;gap:7px}
+#planForm{border-top:1px solid #dce8f6;padding-top:16px;scroll-margin-top:20px;gap:5px}
+#planForm .heading{margin-bottom:8px}
+.plan-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.plan-preview{padding:12px;border-radius:14px;background:#eaf2ff;color:#284f80;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+#planError{background:#fff0f1;border-radius:12px;padding:10px;font-size:14px;line-height:1.5;margin:8px 0}
+#planError:empty{display:none}
+#planForm button[type=submit]{margin-top:6px}
+#scheduleSection{scroll-margin-top:14px}
+.compact summary{padding:2px 0;min-height:44px}
+.compact summary:after{content:'⌄';font-size:16px;color:#56799c;flex:0 0 auto}
+.compact[open] summary:after{transform:rotate(180deg)}
+.view-switch button[aria-pressed=true]{background:#dceaff;border-color:#719bcd;color:#234d7f}
+@media(max-width:480px){.choice-group:not(.choice-two){gap:7px}.choice-group button{flex:0 1 auto}#editor .choice-group button{max-width:100%}.panel.compact{padding:12px 14px}.quick-grid{gap:8px}.quick-grid button{padding:8px 10px;font-size:14px}#planForm .plan-pair input{width:100%;min-width:0}}
+#scheduleFeedback:empty{display:none}

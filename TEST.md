@@ -42,3 +42,8 @@
 - `node test_logic.cjs`: PASS (120 จำนวนงวด, การปัดเศษ, วันสิ้นเดือน, เริ่มงวด 5/6, ป้องกันซ้ำและรายการในถังขยะ)
 - Browser migration test attempted: BLOCKED (Chromium ERR_BLOCKED_BY_ADMINISTRATOR on local URL). ไม่ยืนยันว่า migration runtime ผ่าน. ต้องทดสอบจริงหลัง backup.
 - UAT: restore v1.2.1 JSON; ตรวจยอดและรูปเดิม; สร้างแผนผ่อน/รายจ่ายประจำ; ยืนยันซ้ำหลัง refresh; กู้ draft/รูป; ลบ/undo; export; offline; iPhone safe area.
+
+## v1.3.1 verification
+Executed: `node --check` for every JS file; `node test_logic.cjs` (120 rounding cases, month clamp, existing installment and duplicate/trash protection); `node test_plan.cjs` (total/per-installment amounts, split modes, invalid inputs, recurrence and confirmation). Browser access to both test HTTPS origin and local file blocked by administrator; no end-to-end pass claimed.
+
+UAT after deployment: backup; confirm existing expense, settlement and attachment; create a 6-installment plan starting at 5 using 424.54 per installment and 50/50; expect total 2547.24 and each remaining installment 424.54, with 212.27 per person. Confirm a due occurrence once; refresh; verify it cannot appear again. Try invalid amount/start sequence and confirm inline error. Test payer, account, entry mode, split chips, item split, recurring frequency, settlement payer, draft restoration and iPhone 390 CSS px layout. For 9+ payment accounts, verify native select fallback. Verify PWA update/offline separately.
