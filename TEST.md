@@ -54,3 +54,11 @@ UAT after deployment: backup; confirm existing expense, settlement and attachmen
 - PASS: independent regression assertions on supplied backup verified five completed installment plans, next-month forecast and original aggregate amounts (these private constants are not shipped).
 - NOT TESTED: actual IndexedDB schema-upgrade transaction in Chromium/iOS, browser interaction, PWA lifecycle, offline, timing and UI measurements. Chromium launched, but navigation to the local server was blocked (ERR_BLOCKED_BY_ADMINISTRATOR). The conversion test runs in Node VM, not a browser migration.
 - UAT: check settings categories/plan navigation; create plan, confirm occurrence, add receipt, edit expense, backup/restore, undo delete, verify statement, change amount invalidates verification, monthly budget, update and offline reopen. Do not clear site data.
+
+## v1.5.0 checks
+- `node test_payday.cjs [optional backup JSON path]`: PASS: cutoff 17/18, payday 27/28, year boundary, February leap/nonleap, posting date verified, card offset, confirmed occurrence exclusion, partial repayment across months, carry forward and sum conservation.
+- `node test_logic.cjs`, `node test_plan.cjs`: PASS.
+- `node test_fluid.cjs /path/to/backup.json`: PASS using private external fixture; receipt binary round trip, validation, record equality, schema 5 export/revalidation. Private fixture not packaged.
+- `node --check` all JS: PASS.
+- Browser attempt using Chromium/Playwright intercepted local assets: blocked by administrator at navigation. Not tested: actual UI, IndexedDB end-to-end, PWA upgrade, XLSX download UI, responsive layout, offline SW.
+- UAT: back up existing app, deploy all files, confirm 1.5.0, open report and compare actual amounts in December and January, verify person/forecast toggles, open card statement and non-card repayment dialog, save settings/budget/checklist and reload, export XLSX, verify receipts and prior features. Do not clear website data.

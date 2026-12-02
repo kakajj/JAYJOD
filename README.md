@@ -75,3 +75,12 @@ JavaScript syntax checked; generated XLSX opened with openpyxl and verified Thai
 3. Verify Pages deployment, then press refresh in the installed app. If needed close/reopen the PWA. Do not clear Safari website data.
 4. Check version 1.4.0, totals, receipt viewer and existing schedules. Test creating a new plan and statement review with sample data first.
 5. If startup fails, keep the original backup and do not reset or reinstall the PWA; report the visible error.
+
+## v1.5.0 — Payday Edition
+- หน้าสรุปเริ่มต้นเป็นรอบเงินเดือน (วันที่ 27; นอกบัตร 28–27) โดยบัตรใช้วันตัดรอบของบัญชีและเดือนชำระที่ตั้งค่าได้ (0/1 เดือน; ถ้ายังไม่ตั้งวันตัดรอบ ใช้ 17 เป็นค่าเริ่มต้นสำหรับ Payday เท่านั้น)
+- เลือกเดือนย้อนหลัง/ล่วงหน้าและเจ/หวาน/ทั้งคู่; แยกยอดจริงและภาระคาดการณ์; ยอดตามความรับผิดชอบไม่ใช่ยอดเงินสดที่จะต้องจ่ายจริง
+- แยกยอดคืนตามรายการและยอดยกมานอกบัตร; ยอดโอนเก่าที่ไม่ผูกไม่ถูกนำมาหักอัตโนมัติ; การหักลบสุทธิไม่ใช่ธุรกรรมโอนจริง
+- รอบถัดไป, งบตามรอบ, สถานะจ่ายบัตรแบบระบุเอง, Checklist และ Snapshot ปิดรอบ, Excel รอบเงินเดือน; สลับกลับมุมมองเดิมได้
+- เก็บ paydayConfig, paydayBudgets, paydayBudgetDefaults, paydayCardPaid, paydayClosings ภายใน settings เดิม; คง schema 5 และ backup format เดิม เพิ่ม appVersion 1.5.0; ไม่แก้วันที่หรือจำนวนเงินใน expense เดิม
+- การเปลี่ยนวันตัดรอบ/เดือนชำระจะคำนวณประวัติแบบ live ใหม่; Snapshot เดิมไม่เปลี่ยน. ยอดโอนคืน live นับการคืนที่บันทึกแล้วทั้งหมดแม้เกิดหลังรอบที่กำลังดู. ไม่ใช่ยอดย้อนหลัง ณ วันปิดรอบ เว้นแต่ดู Snapshot.
+- ข้อจำกัด: UI จริงและ Service Worker ยังต้อง UAT; Chromium navigation ถูกบล็อก. Snapshot history แสดงวันที่และยอดรวม ไม่ใช่หน้ารายละเอียดเต็ม; ไม่มีระบบบันทึกหักกลบหนี้อัตโนมัติ. การเลือกคน/forecast/carry อยู่ใน session. งบ payday แยกจากงบ calendar.
