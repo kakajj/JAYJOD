@@ -1,77 +1,35 @@
-# JAYJOD เจจด — v1.2.1
+# v2.2.1 — Payment Tracking
 
-JAYJOD is a static, offline-first expense tracker for two people. No backend, no CDN, no build step.
+**Deployment order:** Export backup from the live app. Publish the included `firestore.rules` in Firebase Console first, then deploy the new frontend to GitHub Pages. Close/reopen both PWAs online and verify v2.2.1 in Settings. Do not reimport or reset the existing wallet. Both clients must upgrade: old clients cannot edit records with payment fields under the new rules. No new collections or migration.
 
-## Deploy GitHub Pages
-1. Extract ZIP and upload all files at repository root (including `.nojekyll`).
-2. Settings > Pages > Deploy from a branch > main / root > Save.
-3. Open the HTTPS Pages URL. On iOS: Safari > Share > Add to Home Screen. On Android: Chrome menu > Install app / Add to Home screen. Open online once so the service worker can cache assets.
-4. For local testing, run `python3 -m http.server 8000` in this directory and visit `http://localhost:8000`. Do not open using file://.
+- Existing records without payment fields remain unknown; explicitly classify from history. New records default unpaid. Paid date defaults to local today; edit using the date button. Direct history toggles require online access; editor saves offline drafts for explicit confirmation online.
+- Summary separates paid, unpaid and unknown subsidy amounts for the selected transaction month. Payment does not change quota. One full payment per record only. Backups retain optional payment fields; old backups remain valid.
+- UAT: check old records, create paid/unpaid, mark/unmark, edit date, filter status and author, compare two devices, edit paid amount (confirmation), test offline draft and backup. Verify unchanged quota for status-only changes. Rules have not been deployed/tested against Firebase here.
 
-## Usage
-- Settings: edit names (initial placeholders เจ / หวาน), payment accounts, owners and card closing days. The initial card days are unset because actual dates are not known.
-- Add a transaction with purchase date, account, actual payer and allocation. Equal split gives the first person the extra satang if needed. Custom specifies first person's amount, second gets the remainder. Percent is first person's percent. Units assume equal unit prices; unequal-price items use custom amount.
-- Monthly summary uses purchase dates. Card view uses previous closing date + 1 through selected month's closing date; days beyond month's length are clamped. Actual posting date or statement adjustments are not inferred; reconcile with the bank statement manually.
-- Settlements apply to the selected calendar month, independently of transfer date. They are excluded from expense totals. No automatic carry-forward across months. An overpayment reverses the remaining balance.
-- Excel contains summary, all transactions, and sheets per payment account with data and static total rows. CSV is UTF-8 BOM, one flat table. Both export the selected period. Excel does not include settlement history; JSON backup includes it. No old spreadsheet import in v1.
-- Backup regularly. Restore validates format and replaces all records in one database transaction. A download of the previous backup is initiated before replacement; verify a separate backup manually first because browser downloads can be blocked. Data is not encrypted. Avoid shared browser profiles and multiple tabs editing simultaneously.
+# v2.1.0 — History & Minimal Christmas
 
-## Architecture / upgrade
-`index.html`: application shell and expense dialog; `style.css`: mobile-first UI; `app.js`: IndexedDB, domain logic and views; `xlsx.js`: native OOXML/ZIP export; `sw.js`: offline cache and controlled update; `manifest.webmanifest` and PNG icons: PWA.
-Database `couple_expenses_db` version 1: expenses (date/account indexes), accounts, settlements, settings, metadata. Monetary values are integer satang; IDs are UUIDs. Backup schema 1. Future upgrades must retain the DB name and implement additive `onupgradeneeded` migrations; bump SW cache name and preserve previous backup compatibility explicitly. Do not clear IndexedDB as part of upgrade. Version 1 only supports its own backup schema; future migrations have not yet been implemented. Whole state is loaded into memory and written atomically, suitable for a single user/tab and modest personal datasets, not concurrent writers.
+Upgrade: back up cloud data, replace files in existing repository, commit/push. Do not republish rules (included copy is the v2.0.0 hotfix). No cloud schema changes. History search/filter is local. Decorations and sparkle settings are per-device.
 
-## Verification
-JavaScript syntax checked; generated XLSX opened with openpyxl and verified Thai sheet names, numeric values, literal formula-like strings. Browser/device end-to-end and installation not verified here. See TEST.md for acceptance checks.
+# เจช่วยหวาน 60/40 — v2.0.0 UAT candidate
 
-## v1.1.0 — หมวดหมู่ สินค้าย่อย และรูปใบเสร็จ
-- เพิ่ม 18 หมวดหมู่ และยังไม่จัดประเภท; เพิ่ม/แก้ชื่อ/ซ่อนได้
-- โหมดแยกรายละเอียด: ราคา จำนวน หมวด แบ่งเงินระดับสินค้า ส่วนลดกระจายตามราคา และตรวจยอดใบเสร็จ
-- แนบรูปจากกล้องหรือคลังรูป สูงสุด 5 รูปต่อรายการ; แปลงเป็น JPEG ด้านยาวไม่เกิน 1600 px เก็บใน IndexedDB ภายในรายการ ไม่อัปโหลดออกนอกเครื่อง
-- XLSX เพิ่มชีตรายละเอียดและประเภท; CSV เลือกแบบรายการหลักหรือสินค้า รูปจริงอยู่ใน JSON backup ไม่ฝังใน Excel
-- อัปเกรด DB schema 1 → 2 โดยคง object stores เดิม เพิ่ม categories; รับ backup v1 และ v2
-- ก่อนอัปเกรดให้ Backup JSON จาก v1.0 แล้ว deploy ทับใน repository/path เดิม และกดอัปเดตในตั้งค่า ห้ามล้าง site data
-- รูปถ่ายจำนวนมากทำให้ backup และ IndexedDB ใหญ่ขึ้น; ควรเก็บไฟล์สำรองนอกเครื่องเป็นระยะ
-- กล้องขึ้นอยู่กับระบบปฏิบัติการ/เบราว์เซอร์; HEIC ที่เบราว์เซอร์อ่านไม่ได้ให้เลือกรูป JPEG แทน
-- ข้อจำกัด: ยังไม่มี OCR, สี/ไอคอนหมวดแบบกำหนดเอง, กราฟแนวโน้มหลายเดือน หรือ analytics เชิงลึกใน build นี้
+## ก่อนเริ่ม
+1. ให้หวาน Export JSON จาก v1.2.0 และเก็บไฟล์ไว้อย่างน้อยสองชุด ห้ามล้าง site data หรือ IndexedDB เดิม
+2. ทดสอบบน repository/URL แยกก่อน (อย่า deploy ทับ production จนผ่าน UAT). ใช้ข้อมูลจำลองใน Firebase project แยกหากต้องการทดลอง migration โดยไม่สร้างกระเป๋าจริง; config ใน build นี้ชี้ไป project จริง jay-chuay-wan. ไม่ควรทดลอง migration ด้วยข้อมูลปลอมใน project จริง เนื่องจากเป็น one-time import.
+3. Firebase Console > Firestore > Rules: วาง firestore.rules แล้ว Publish (คง playground เดิม). ตรวจสอบ Rules Playground / emulator ก่อนใช้ข้อมูลจริง. ห้ามเปิด test mode.
+4. Deploy ไฟล์ทั้งหมดใน ZIP บน GitHub Pages. ไม่จำเป็นต้อง npm install. Local test: python3 -m http.server 8080 แล้วเปิด localhost:8080.
+5. Login เจ > นำเข้า Backup จากเครื่องหวาน > ตรวจจำนวนและยอด > Confirm. หวาน login แล้วเห็นกระเป๋าเดียวกัน. ไม่เขียนทับ IndexedDB v1.2.0. การ import ทำ atomic transaction ครั้งเดียวและปฏิเสธหากกระเป๋ามีอยู่แล้ว. Owner เป็นผู้ import; attribution ของรายการเดิมกำหนดเป็นหวานตามแหล่งข้อมูล ไม่ใช่ audit ย้อนหลังที่ตรวจสอบได้.
+6. เปิดออนไลน์อย่างน้อยสองครั้งหลังติดตั้ง Service Worker เพื่อ cache Firebase SDK (CDN); ตรวจสอบ offline reload จริงก่อนใช้. ธีมและหิมะอยู่ในเครื่อง ไม่ sync. ไอคอน home screen ยังขึ้นกับ OS.
 
-## v1.1.1 — Branding hotfix
-- เปลี่ยนชื่อแอปเป็น JAYJOD เจจด, ชื่อ PWA เป็น เจจด และชื่อไฟล์ export/backup เป็น jayjod-*
-- คง DB name, schema, manifest id และไอคอนเดิม เพื่อไม่กระทบข้อมูลและการติดตั้งเดิม
-- อัปเดต service worker cache; ชื่อบน Home Screen เดิมอาจต้องติดตั้ง shortcut ใหม่ตาม OS
+## Data model
+wallets/shared-wallet: defaultQuota/defaultRate/schemaVersion. months/{YYYY-MM}: quota/rate/used/entries map/lastId/revision. entries key = UUID เดิม, amount = integer satang. One transaction modifies one month document via runTransaction; rules validate single changed map key, delta, cap, rate, revision, ownership. Owner can change defaults and month config; owner-only bootstrap migration trusts validated source file (rules cannot iterate all entries to verify sums). No document deletion / reset via client. This is a small-wallet design, not a general ledger or scalable architecture. Each month has an application size limit (180000 JSON characters) below Firestore 1 MiB document cap; server limits still apply. Historical month data migrated intact. Editing dates across months is disabled for this release; delete/recreate manually only after checking quota. Deletion and config require online. Offline add/edit becomes local IndexedDB draft scoped by UID and excluded from confirmed totals; user explicitly confirms after online; if stale share/revision, review again. Drafts are not synced across devices. Firestore persistent cache attempted; fallback to default cache if initialization throws. Browser eviction can remove cached data. No automatic sync of offline financial writes. Logout hides cloud data; local persistent cache and drafts may remain on device (trusted devices only). No public signup UI; UID allowlist protects database even if external account creation occurs.
 
-## v1.2.0 — Pastel Blue & Linked Settlement
-- Mobile-first layout tuned for ~390 CSS px (iPhone 16e), safe areas, floating add button, refresh/update button, lightweight animations respecting reduced motion, success chime with settings toggle.
-- Settlement: select one or multiple expenses in the chosen date/card view, choose transfer direction and amount per expense, supports partial payments. Net balance offsets opposite directions; per-expense status only changes with explicit linked payments.
-- Old unlinked transfers remain in the original calendar month and affect its net balance. Link them via the report by allocating the full old amount among matching expenses in the same month and direction; no duplicate payment. Deleting a linked payment reopens the balance. Changing payer/month or reducing debt below payments, and deleting linked expenses, requires removing their linked transfers first.
-- Database schema 3; same database name and stores, additive optional expenseId on settlements; restores schemas 1, 2, 3. Backup before deploying to the same URL. Excel includes settlement sheet and transaction-level outstanding amounts; CSV transaction export includes settlement status.
-- Audio is synthesized locally and may be muted by iOS/browser policies. Refresh checks the service worker and reloads without clearing data; offline uses cache. No new dependencies.
-- Actual iPhone/PWA browser testing remains required; no claim of full end-to-end validation.
+## Backup
+Cloud export emits v1-compatible JSON for recovery / audit; excludes UID/revision and drafts. Restore after initial migration is intentionally disabled pending safe owner-only recovery workflow; original v1 backup is retained. Cloud export requires fresh snapshot. Legacy export works from login screen. Do not downgrade and enter new records in v1 after migration: they will not sync. Keep backup and original v1 release.
 
-## v1.2.1 — UI hotfix
-- iOS date/month fields stacked on narrow screens; category and receipt controls spaced; add button integrated into navigation; navigation resets scroll. Schema unchanged.
+## UAT
+- Publish rules, test unauthenticated and unrelated UID denied; both UIDs read/write entries; member config denied; invalid delta/over-quota denied; test both users concurrently near quota; verify owner migration and repeat import denied.
+- Validate real backup counts, month quotas and total/subsidy/user sums with v1; compare two sessions; create/edit/delete, stale revision, offline draft/reopen and confirm; sign out/sign in; four themes; PWA/offline reload on iOS and Android.
+- JS syntax only validated locally; Firebase SDK network, rules compiler/emulator, browser, migration and device UAT not executed here. Treat as UAT candidate not production verified.
 
-## v1.3.0 — Daily Productivity
-ต่อยอดจาก v1.2.1 โดยคง IndexedDB ชื่อเดิม เพิ่ม schema 4 และ stores drafts, favorites, installmentPlans, recurringRules, scheduledOccurrences, trash. สำรอง JSON ก่อนอัปเกรดและใช้ URL เดิม. ตั้งค่า > แผนผ่อน / รายจ่ายประจำ เพื่อสร้างแผน; หน้าแรกยืนยันรายการถึงกำหนด. ยอดผ่อนรวมต้องรวมดอกเบี้ย และส่วนของคนแรกเป็นยอดรวมทั้งแผน; งวดเริ่มต้นใช้วันที่งวดที่ต้องการเริ่มจด. แบบร่างบันทึกหลังหยุดแก้ไข 300ms โดยประมาณ. ถังขยะเก็บ 30 วัน ตรวจเมื่อเปิดแอป. รายการที่มีการโอนคืนผูกไว้ยังต้องจัดการยอดโอนก่อนลบ. กดการ์ดแบบกระชับเพื่อดูรายละเอียด; กดดาวเพื่อสร้างทางลัด. ข้อมูลแผนและแบบร่างรวมใน Backup JSON. รายการรอยืนยันไม่รวมยอดรายจ่ายจริง. การแก้ยอดงวดใน Pending จะบันทึกเป็นยอดจริงของงวดนั้น ไม่ปรับยอดงวดอื่นอัตโนมัติ. แผนผ่อนที่เริ่มยืนยันแล้วล็อกยอดรวมและจำนวนงวดเพื่อป้องกันการเปลี่ยนประวัติ. 
-
-## v1.3.1 — Tap-first UI & Installment Save Hotfix
-- Plan editor: explicit save button, inline validation, progress state, account fallback, default 50/50, total or per-installment amount, and live preview. Existing installment plans retain their stored amounts. Per-installment mode multiplies the entered amount by the total number of installments (including earlier installments); only the chosen starting installment onward is scheduled. For custom allocation in per-installment mode, enter the person's share per installment.
-- Plans save to the existing stores and become actual expenses only after confirmation in the home page when due. No schema change (4), no change to database name, no new dependencies.
-- Single-tap buttons for entry mode, payer, split, calendar/card view, settlement payer, plan frequency and plan split; payment account uses buttons if there are 2–8 options, otherwise a native dropdown. Categories remain native dropdowns. Native select values are retained internally for draft and calculation compatibility.
-- Hide the empty pending panel and show selected transaction view. Preserve pastel blue layout and navigation.
-- Back up JSON before deploying over v1.3.0. Check version 1.3.1 after refresh. The exact iPhone failure could not be reproduced in this environment; the patch addresses silent validation and busy-state feedback. Browser navigation blocked by administrator, so on-device acceptance testing remains required.
-
-## v1.4.0 — Fluid Experience (UAT build)
-- Settings grouped into searchable subpages; category search, installment/recurring split, completed/paused plans collapsed by default.
-- Home totals and latest entries first; compact category icons, wallet-style payment selection, quick category chips, item history suggestions and quantity buttons; per-item allocation still supported.
-- Continuous-entry preferences; empty new drafts are discarded. Existing Quick/Batch Settlement is retained; list can filter outstanding reimbursements.
-- Reports: upcoming scheduled commitments, reusable monthly budgets by owner, manual statement review by selected card cycle, posting date annotation, difference from entered statement total, and export status columns. Posting date is informational and does not change the original cycle logic. Budget is based on calendar month and responsibility, not payer.
-- IndexedDB schema 5, same database name. Expense/trash receipt binary data is separated into the attachments store. Existing inline receipts are converted on the first successful save during startup; all store mutations in that save use one transaction. Receipts are hydrated into memory on startup to retain compatibility with existing synchronous editing/export. This is not full lazy loading. Changed records are written instead of clearing/replacing every store. Backup remains JSON with inline images and now includes app version. Keep an external backup before deployment. Do not downgrade in-place after schema 5.
-- Update check via version.json, versioned assets, service worker reload cache mode and explicit activation. Reload never clears IndexedDB; does not forcibly delete app caches while offline. No new runtime dependencies.
-- Deferred refinements: full native-style bottom sheets, configurable account/category icons and reordering, full receipt lazy-loading, further incremental rendering and performance profiling, richer standalone item dictionary editor and advanced settlement filters. Existing functions remain available. Item suggestions are derived directly from expense history; the new itemDictionary store is reserved. The previous installment save fix is retained; actual iPhone form save has not been verified.
-
-### Upgrade
-1. Export and keep a new backup outside the installed app.
-2. Upload all files from this ZIP to the existing GitHub Pages root (same origin/path).
-3. Verify Pages deployment, then press refresh in the installed app. If needed close/reopen the PWA. Do not clear Safari website data.
-4. Check version 1.4.0, totals, receipt viewer and existing schedules. Test creating a new plan and statement review with sample data first.
-5. If startup fails, keep the original backup and do not reset or reinstall the PWA; report the visible error.
+## v2.2.1 — Startup hotfix
+Splash uses current theme, minimum 3 seconds on cold launch, waits for initial auth and (for signed-in accounts) first wallet/month snapshots including cache. After 15 seconds offers retry without assuming logout. No extra Firestore requests or rules changes beyond v2.2.0. Test signed-in cold launch, signed-out, offline cached launch, slow connection and retry.
